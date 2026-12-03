@@ -90,7 +90,7 @@ function slowlog_percentile(array $sorted, $p): float {
  *               'max_value'.
  */
 function slowlog_summarize_values(array $values, ?int $exact_count = null, ?float $exact_sum = null, ?float $exact_min = null, ?float $exact_max = null): array {
-	$count = ($exact_count !== null) ? $exact_count : cacti_sizeof($values);
+	$count = $exact_count ?? cacti_sizeof($values);
 
 	if ($count === 0 || !cacti_sizeof($values)) {
 		return [
@@ -109,13 +109,13 @@ function slowlog_summarize_values(array $values, ?int $exact_count = null, ?floa
 
 	return [
 		'sample_count' => $count,
-		'total_value'  => ($exact_sum !== null) ? $exact_sum : array_sum($values),
-		'min_value'    => ($exact_min !== null) ? $exact_min : $values[0],
+		'total_value'  => $exact_sum ?? array_sum($values),
+		'min_value'    => $exact_min ?? $values[0],
 		'p25_value'    => slowlog_percentile($values, 25),
 		'median_value' => slowlog_percentile($values, 50),
 		'p75_value'    => slowlog_percentile($values, 75),
 		'p95_value'    => slowlog_percentile($values, 95),
-		'max_value'    => ($exact_max !== null) ? $exact_max : $values[cacti_sizeof($values) - 1],
+		'max_value'    => $exact_max ?? $values[cacti_sizeof($values) - 1],
 	];
 }
 

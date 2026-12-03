@@ -7,6 +7,7 @@ installation guidance and source-checked behavior.
 
 --- 2.8 ---
 
+* dev: Replace constructs deprecated in PHP 8.5 in the end-to-end test client (`curl_close()`); the replacements also run on PHP 8.2
 * dev: Run the CI poller with the shared runner group so RRD files and structured directories pass permission verification
 * security: Add a management realm, "Plugin -> MySQL Slow Log Management". Importing, uploading and deleting logs now need it in addition to the viewing realm; a user who holds only the viewing realm can read the list, details, query and chart pages. The import form, an upload and a delete are refused for such a user and the list no longer shows the Import link, the checkboxes or the actions menu
 * bug: Read the import and entry ids in the tab links, and the fields of the legacy save handler, through Cacti's request helpers instead of `$_REQUEST`, `$_POST` and `$_GET`. An id that is not a number now stops the request with a validation error instead of being copied into the tab links or the redirect

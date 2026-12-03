@@ -355,7 +355,7 @@ function slowlog_widen_columns(): bool {
 	$success = true;
 
 	foreach ($columns as $column) {
-		list($table, $name, $width, $definition) = $column;
+		[$table, $name, $width, $definition] = $column;
 
 		if (!db_table_exists($table)) {
 			continue;

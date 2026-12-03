@@ -58,12 +58,12 @@ function slowlog_parse_log_stream($stream): Generator {
 	$start = false;
 	$query_start = false;
 	while (($line = fgets($stream)) !== false) {
-		if ($start && substr($line, 0, 1) !== '#') {
+		if ($start && !str_starts_with($line, '#')) {
 			$query_start = true;
 		}
-		if (strncmp($line, 'SET timestamp=', 14) === 0) {
+		if (str_starts_with($line, 'SET timestamp=')) {
 			$entry['epoch'] = (int) substr($line, 14);
-		} elseif (strncmp($line, '# Time:', 7) === 0) {
+		} elseif (str_starts_with($line, '# Time:')) {
 			if ($start && $entry['query'] !== '') {
 				yield $entry;
 			}
@@ -71,7 +71,7 @@ function slowlog_parse_log_stream($stream): Generator {
 			$start = true;
 			$entry['date'] = $line;
 			$query_start = false;
-		} elseif (strncmp($line, '# User@Host:', 12) === 0) {
+		} elseif (str_starts_with($line, '# User@Host:')) {
 			if ($query_start) {
 				if ($entry['query'] !== '') {
 					yield $entry;
@@ -80,7 +80,7 @@ function slowlog_parse_log_stream($stream): Generator {
 			}
 			[$entry['user'], $entry['host'], $entry['ip']] = slowlog_parse_user_host($line);
 			$query_start = false;
-		} elseif (strncmp($line, '# Query_time:', 13) === 0) {
+		} elseif (str_starts_with($line, '# Query_time:')) {
 			$data = preg_split('/\s+/', $line) ?: [];
 			if (count($data) < 9) {
 				continue;
@@ -89,14 +89,14 @@ function slowlog_parse_log_stream($stream): Generator {
 			$entry['lock_time'] = slowlog_log_number($data[4]);
 			$entry['rows_sent'] = slowlog_log_number($data[6]);
 			$entry['rows_examined'] = slowlog_log_number($data[8]);
-		} elseif (strncmp($line, '# Rows_affected:', 16) === 0) {
+		} elseif (str_starts_with($line, '# Rows_affected:')) {
 			$data = preg_split('/\s+/', $line) ?: [];
 			if (count($data) < 5) {
 				continue;
 			}
 			$entry['rows_affected'] = slowlog_log_number($data[2]);
 			$entry['bytes_sent'] = slowlog_log_number($data[4]);
-		} elseif (strncmp($line, '# Thread_id:', 12) === 0) {
+		} elseif (str_starts_with($line, '# Thread_id:')) {
 			$data = preg_split('/\s+/', $line) ?: [];
 			if (count($data) < 7) {
 				continue;
@@ -104,15 +104,15 @@ function slowlog_parse_log_stream($stream): Generator {
 			$entry['thread_id'] = slowlog_log_number($data[2]);
 			$entry['schema'] = $data[4];
 			$entry['qc_hit'] = $data[6] === 'No' ? 0 : 1;
-		} elseif (strncmp($line, '# administrator command:', 24) === 0) {
+		} elseif (str_starts_with($line, '# administrator command:')) {
 			continue;
 		} elseif ($start) {
-			if (strpos($line, '/*!32311 LOCAL */') !== false) {
+			if (str_contains($line, '/*!32311 LOCAL */')) {
 				$entry['query'] = '';
 				$entry['oquery'] = '';
 			} else {
 				$entry['oquery'] .= $line;
-				if (substr(trim($line), 0, 2) !== '--') {
+				if (!str_starts_with(trim($line), '--')) {
 					$entry['query'] .= trim($line) . ' ';
 				}
 			}
@@ -161,7 +161,7 @@ function slowlog_parse_user_host(string $line): array {
 		return ['', '', ''];
 	}
 
-	return [$m[1], slowlog_strip_domain($m[2]), isset($m[3]) ? $m[3] : ''];
+	return [$m[1], slowlog_strip_domain($m[2]), $m[3] ?? ''];
 }
 
 /**
