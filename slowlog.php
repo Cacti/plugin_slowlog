@@ -279,7 +279,7 @@ function form_actions(): void {
 				[$matches[1]]);
 
 			$slowlog_list .= '<li>' . html_escape($slowlog_info) . '</li>';
-			$slowlog_array[] = $matches[1];
+			$slowlog_array[] = (int) $matches[1];
 		}
 	}
 
