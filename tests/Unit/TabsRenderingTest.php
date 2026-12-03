@@ -27,11 +27,13 @@ uses(TestCase::class);
 
 beforeEach(function () {
 	TestCase::loadPluginSource('includes/functions.php');
-	$this->savedRequest = $_REQUEST;
+	$this->savedRequest        = $_REQUEST;
+	$GLOBALS['_CACTI_REQUEST'] = [];
 });
 
 afterEach(function () {
-	$_REQUEST = $this->savedRequest;
+	$_REQUEST                  = $this->savedRequest;
+	$GLOBALS['_CACTI_REQUEST'] = [];
 });
 
 it('returns to the summary without retaining an import selection', function () {
@@ -65,13 +67,30 @@ it('adds the query tab and retains the entry while navigating an import', functi
 	expect($html)->toContain("class='selected pic' href='/cacti/plugins/slowlog/slowlog.php?action=query&amp;logid=42&amp;logentry=7'>Query</a>");
 });
 
-it('escapes values included in tab link attributes', function () {
-	$_REQUEST = ['action' => 'details', 'logid' => "42' onclick='bad", 'logentry' => '7&extra="value"'];
+it('stops the request when a tab link value is not a number', function ($request, $variable) {
+	$_REQUEST = $request;
+	ob_start();
+
+	try {
+		expect(fn () => slowlog_tabs())->toThrow(RuntimeException::class, 'Validation error for variable ' . $variable);
+	} finally {
+		$html = ob_get_clean();
+	}
+
+	expect($html)->not->toContain('onclick', 'extra=');
+})->with([
+	'import id' => [['action' => 'details', 'logid' => "42' onclick='bad"], 'logid'],
+	'entry id'  => [['action' => 'details', 'logid' => 42, 'logentry' => '7&extra="value"'], 'logentry'],
+]);
+
+it('clears a validated import selection on the summary', function () {
+	$_REQUEST                           = ['action' => 'select', 'logid' => 42];
+	$GLOBALS['_CACTI_REQUEST']['logid'] = 42;
 	ob_start();
 	slowlog_tabs();
-	$html = ob_get_clean();
-	expect($html)->not->toContain("logid=42' onclick='bad", 'extra="value"');
-	expect($html)->toContain(html_escape("&logid=42' onclick='bad&logentry=7&extra=\"value\""));
+	ob_end_clean();
+	expect($GLOBALS['_CACTI_REQUEST'])->not->toHaveKey('logid');
+	expect(get_request_var('logid'))->toBe('');
 });
 
 it('keeps the legacy failure helper compatible with existing callers', function () {

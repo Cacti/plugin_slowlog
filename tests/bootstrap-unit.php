@@ -367,21 +367,66 @@ if (!function_exists('raise_message')) {
 	}
 }
 
+/*
+ * The request helpers read $_REQUEST as Cacti's lib/html_utility.php does, so a test that sets
+ * $_REQUEST sees the value Cacti would hand the plugin. A test that sets nothing gets the default.
+ */
+if (!function_exists('isset_request_var')) {
+	function isset_request_var($variable) {
+		return isset($_REQUEST[$variable]);
+	}
+}
+
+if (!function_exists('isempty_request_var')) {
+	function isempty_request_var($variable) {
+		return empty($_REQUEST[$variable]);
+	}
+}
+
+if (!function_exists('unset_request_var')) {
+	function unset_request_var($variable) {
+		unset($GLOBALS['_CACTI_REQUEST'][$variable], $_REQUEST[$variable]);
+	}
+}
+
 if (!function_exists('get_request_var')) {
-	function get_request_var($name) {
-		return '';
+	function get_request_var($name, $default = '') {
+		return $GLOBALS['_CACTI_REQUEST'][$name] ?? $_REQUEST[$name] ?? $default;
 	}
 }
 
 if (!function_exists('get_nfilter_request_var')) {
-	function get_nfilter_request_var($name) {
-		return '';
+	function get_nfilter_request_var($name, $default = '') {
+		return $GLOBALS['_CACTI_REQUEST'][$name] ?? $_REQUEST[$name] ?? $default;
+	}
+}
+
+if (!function_exists('die_html_input_error')) {
+	// Cacti prints an error page and exits; an exception lets a test observe that the request stops here.
+	function die_html_input_error($variable = '', $value = '', $message = '') {
+		throw new RuntimeException('Validation error for variable ' . $variable);
 	}
 }
 
 if (!function_exists('get_filter_request_var')) {
-	function get_filter_request_var($name) {
-		return '';
+	function get_filter_request_var($name, $filter = FILTER_VALIDATE_INT, $options = array()) {
+		if (!isset($_REQUEST[$name])) {
+			return isset($options['default']) ? $options['default'] : null;
+		}
+
+		$value = $_REQUEST[$name];
+
+		if (empty($value) || $value === '0') {
+			return $value;
+		}
+
+		$filtered = filter_var($value, $filter, $options);
+
+		if ($filtered === false) {
+			die_html_input_error($name, $value);
+		}
+
+		return $filtered;
 	}
 }
 

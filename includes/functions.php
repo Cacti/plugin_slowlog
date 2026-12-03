@@ -1261,15 +1261,15 @@ function slowlog_tabs(): void {
 		'tables'  => 'By Table',
 		'details' => 'Details'];
 
-	if (isset($_REQUEST['logentry'])) {
+	if (isset_request_var('logentry')) {
 		$tabs = array_merge($tabs, ['query' => 'Query']);
 	}
 
 	// set the default tab
-	$current_tab = $_REQUEST['action'];
+	$current_tab = get_nfilter_request_var('action');
 
 	if ($current_tab == 'select') {
-		unset($_REQUEST['logid']);
+		unset_request_var('logid');
 	}
 
 	// draw the tabs
@@ -1280,11 +1280,11 @@ function slowlog_tabs(): void {
 			print '<li><a ' . (($tab_short_name == $current_tab) ? "class='selected pic'" : "class='pic'") . " href='" . html_escape($config['url_path'] .
 				'plugins/slowlog/slowlog.php' .
 				'?action=' . $tab_short_name .
-				(isset($_REQUEST['logid']) ? '&logid=' . $_REQUEST['logid'] : '') .
-				(isset($_REQUEST['logentry']) ? '&logentry=' . $_REQUEST['logentry'] : '')) .
+				(isset_request_var('logid') ? '&logid=' . get_filter_request_var('logid') : '') .
+				(isset_request_var('logentry') ? '&logentry=' . get_filter_request_var('logentry') : '')) .
 				"'>" . $tabs[$tab_short_name] . '</a></li>';
 
-			if (!isset($_REQUEST['logid'])) {
+			if (!isset_request_var('logid')) {
 				break;
 			}
 		}
