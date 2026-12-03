@@ -133,9 +133,9 @@ function form_save(): void {
 	slowlog_require_management();
 
 	if (isset($_POST['save_component_slowlog'])) {
-		$logid = api_slowlog_save($_POST['logid'], $_POST['description'], $_POST['length']);
+		$logid = api_slowlog_save(get_filter_request_var('logid'), get_nfilter_request_var('description'), get_nfilter_request_var('length'));
 
-		header('Location: slowlog.php?action=methods&logid=' . (empty($logid) ? $_POST['logid'] : $logid));
+		header('Location: slowlog.php?action=methods&logid=' . (empty($logid) ? get_request_var('logid') : $logid));
 
 		exit;
 	}
@@ -1875,7 +1875,7 @@ function slowlog_save_button(string $cancel_action = '', string $action = 'save'
 			if ($action == 'import') {
 				$sname = 'import';
 				$salt  = __esc('Import', 'slowlog');
-			} elseif (empty($_GET[$key_field])) {
+			} elseif (isempty_request_var($key_field)) {
 				$sname = 'create';
 				$salt  = __esc('Create', 'slowlog');
 			} else {
