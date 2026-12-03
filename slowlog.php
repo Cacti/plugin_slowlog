@@ -1392,9 +1392,7 @@ function slowlog_get_chart_scope_filter(): array {
 		return [];
 	}
 
-	return array_values(array_filter(array_map('trim', explode(',', $raw)), function ($value) {
-		return $value !== '';
-	}));
+	return array_values(array_filter(array_map(trim(...), explode(',', $raw)), fn($value) => $value !== ''));
 }
 
 /*

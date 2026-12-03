@@ -136,7 +136,7 @@ function slowlog_fail_import(?int $logid, string $message): bool {
 	if ($logid !== null && $logid > 0) {
 		try {
 			db_execute_prepared('UPDATE plugin_slowlog SET import_status = 3, import_text_status = ? WHERE logid = ?', [$message, $logid]);
-		} catch (Throwable $error) {
+		} catch (Throwable) {
 			// A database outage must not turn an unsuccessful import into success.
 		}
 	}
@@ -752,15 +752,15 @@ function slowlog_classify_other_tables_against_list(int $logid, array $reference
 function import_logfile(string $logfile, string $description = 'Imported using import_log utility', int $length = 8192, string $table_names = '', bool $usecacti = false, bool $batch = true, ?string $table_mode = null, ?int $logid = null): bool {
 	try {
 		return slowlog_ingest_logfile($logfile, $description, $length, $table_names, $usecacti, $batch, $table_mode, $logid);
-	} catch (SlowlogImportReadException $error) {
+	} catch (SlowlogImportReadException) {
 		if ($logid === null) {
 			print "FATAL: Read error while importing '$logfile'\n";
 			return false;
 		}
 		return slowlog_fail_import($logid, __('Read Error - Import Aborted, Log May Be Truncated', 'slowlog'));
-	} catch (SlowlogImportWriteException $error) {
+	} catch (SlowlogImportWriteException) {
 		return slowlog_fail_import($logid, __('Import Failed - Row Insert Error', 'slowlog'));
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		return slowlog_fail_import($logid, __('Import Failed - Database Error', 'slowlog'));
 	}
 }
@@ -931,10 +931,10 @@ function is_reserved_word(string $token): bool {
 
 	// slowlog_debug("Pre Token: " . $token);
 
-	if (strpos($token, '=') !== false) {
+	if (str_contains($token, '=')) {
 		$parts = explode('=', $token);
 		$token = trim($parts[0]);
-	} elseif (strpos($token, '(') !== false) {
+	} elseif (str_contains($token, '(')) {
 		$parts = explode('(', $token);
 		$token = trim($parts[0]);
 	}
@@ -985,7 +985,7 @@ function import_post_process(int $logid, string $table_names = '', bool $usecact
 		slowlog_process_import($logid, $table_names, $usecacti, $table_mode);
 
 		return true;
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		return slowlog_fail_import($logid, __('Post Processing Failed - Database Error', 'slowlog'));
 	}
 }
@@ -1203,7 +1203,7 @@ function slowlog_reprocess(int $logid, string $table_names = '', bool $usecacti 
 		cacti_log("NOTE: Reprocessing logid $logid", false, 'SLOWLOG');
 
 		return import_post_process($logid, $table_names, $usecacti, $table_mode);
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		return slowlog_fail_import($logid, __('Post Processing Failed - Database Error', 'slowlog'));
 	}
 }
@@ -1235,7 +1235,7 @@ function slowlog_reprocess_all(string $table_names = '', bool $usecacti = false,
 		}
 
 		return $success;
-	} catch (Throwable $error) {
+	} catch (Throwable) {
 		return slowlog_fail_import(null, __('Post Processing Failed - Database Error', 'slowlog'));
 	}
 }
@@ -1475,16 +1475,12 @@ function slowlog_parse_ini_bytes($value): ?int {
 	$unit = strtolower(substr($value, -1));
 	$num  = (float) $value;
 
-	switch ($unit) {
-		case 'g':
-			return (int) ($num * 1024 * 1024 * 1024);
-		case 'm':
-			return (int) ($num * 1024 * 1024);
-		case 'k':
-			return (int) ($num * 1024);
-		default:
-			return (int) $value;
-	}
+	return match ($unit) {
+		'g' => (int) ($num * 1024 * 1024 * 1024),
+		'm' => (int) ($num * 1024 * 1024),
+		'k' => (int) ($num * 1024),
+		default => (int) $value,
+	};
 }
 
 /**
@@ -1550,21 +1546,14 @@ function slowlog_upload_environment_status(): array {
  * @return string The translated, user-facing error message
  */
 function slowlog_upload_error_message(int $error_code): string {
-	switch ($error_code) {
-		case UPLOAD_ERR_INI_SIZE:
-		case UPLOAD_ERR_FORM_SIZE:
-			return __('ERROR: The uploaded Slowlog file exceeds the server\'s maximum upload filesize.', 'slowlog');
-		case UPLOAD_ERR_PARTIAL:
-			return __('ERROR: The Slowlog file upload was interrupted before it finished - please try again.', 'slowlog');
-		case UPLOAD_ERR_NO_TMP_DIR:
-			return __('ERROR: The server has no temporary folder configured to receive the uploaded Slowlog file.', 'slowlog');
-		case UPLOAD_ERR_CANT_WRITE:
-			return __('ERROR: The server failed to write the uploaded Slowlog file to disk.', 'slowlog');
-		case UPLOAD_ERR_EXTENSION:
-			return __('ERROR: A server extension blocked the Slowlog file upload.', 'slowlog');
-		default:
-			return __('ERROR: The Slowlog file upload failed (error code %d).', $error_code, 'slowlog');
-	}
+	return match ($error_code) {
+		UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => __('ERROR: The uploaded Slowlog file exceeds the server\'s maximum upload filesize.', 'slowlog'),
+		UPLOAD_ERR_PARTIAL => __('ERROR: The Slowlog file upload was interrupted before it finished - please try again.', 'slowlog'),
+		UPLOAD_ERR_NO_TMP_DIR => __('ERROR: The server has no temporary folder configured to receive the uploaded Slowlog file.', 'slowlog'),
+		UPLOAD_ERR_CANT_WRITE => __('ERROR: The server failed to write the uploaded Slowlog file to disk.', 'slowlog'),
+		UPLOAD_ERR_EXTENSION => __('ERROR: A server extension blocked the Slowlog file upload.', 'slowlog'),
+		default => __('ERROR: The Slowlog file upload failed (error code %d).', $error_code, 'slowlog'),
+	};
 }
 
 /**
@@ -1759,7 +1748,7 @@ function slowlog_apex_theme(): array {
 	// path to the themes directory as defense-in-depth so a poisoned theme can
 	// never steer this require() outside the tree (CVE-class path traversal). Fail
 	// fast with require() once the file is confirmed readable and contained.
-	if (strpos($themefile, "\0") === false
+	if (!str_contains($themefile, "\0")
 		&& is_readable($themefile)
 		&& (!function_exists('cacti_path_is_within') || cacti_path_is_within($themefile, $themes_base))) {
 		require($themefile);
@@ -1769,8 +1758,8 @@ function slowlog_apex_theme(): array {
 		if (isset($_COOKIE['CactiColorMode']) && in_array($_COOKIE['CactiColorMode'], ['dark', 'light'], true)) {
 			$variant = 'rrdcolors_' . $_COOKIE['CactiColorMode'];
 
-			if (isset($$variant) && is_array($$variant)) {
-				$rrdcolors = array_merge($rrdcolors, $$variant);
+			if (isset(${$variant}) && is_array(${$variant})) {
+				$rrdcolors = array_merge($rrdcolors, ${$variant});
 			}
 		}
 	}
