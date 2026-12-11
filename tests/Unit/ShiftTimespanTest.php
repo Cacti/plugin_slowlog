@@ -42,6 +42,11 @@ it('keeps seconds when the range has them', function () {
 		->toBe(['2024-06-10 13:00:05', '2024-06-11 13:00:05']);
 });
 
+it('keeps the precision of each end on its own', function () {
+	expect(slowlog_shift_timespan('2024-06-10 12:00', '2024-06-11 12:00:05', '1 Hour', 'right'))
+		->toBe(['2024-06-10 13:00', '2024-06-11 13:00:05']);
+});
+
 it('refuses a date or an interval it cannot read', function ($date1, $interval) {
 	expect(slowlog_shift_timespan($date1, '2024-06-11 12:00', $interval, 'left'))->toBeNull();
 })->with([

@@ -426,9 +426,9 @@ function slowlog_shift_timespan(string $date1, string $date2, string $interval, 
 		return null;
 	}
 
-	$format = strlen(trim($date1)) > 16 ? 'Y-m-d H:i:s' : 'Y-m-d H:i';
+	$format = fn (string $date): string => strlen(trim($date)) > 16 ? 'Y-m-d H:i:s' : 'Y-m-d H:i';
 
-	return [date($format, $begin), date($format, $end)];
+	return [date($format($date1), $begin), date($format($date2), $end)];
 }
 
 /**
