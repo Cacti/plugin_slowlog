@@ -13,6 +13,7 @@
 * security: Chart titles (built from the user-supplied import description) are now emitted via json_encode() with JSON_HEX_* flags instead of raw string concatenation into the inline chart-rendering <script> block, preventing a crafted description from breaking out of the JS string/script context
 * security: Parameterize the bulk `plugin_slowlog_details_methods`/OTHER TABLES inserts instead of interpolating logid/logentry/methodid into raw SQL
 * security: Fix reflected XSS and unvalidated bulk-action risk in the Slowlog list's bulk-actions form (form_actions()) - the confirmation dialog indexed its actions menu and echoed the drp_action value back into a hidden field directly from raw, unescaped $_POST data with no validation against the known action set; now uses get_nfilter_request_var(), validates against the known action ids before use, and html-escapes the echoed value
+* issue: Keep the Details view open when its time span is shifted left or right; the shift request carried no action, so it returned to the Summary list
 * issue: Read the import and entry ids in the tab links, and the fields of the legacy save handler, through Cacti's request helpers instead of `$_REQUEST`, `$_POST` and `$_GET`. An id that is not a number now stops the request with a validation error instead of being copied into the tab links or the redirect
 * issue: The upgrade to 3.0 registers the management realm and grants it to every user and every group that holds the viewing realm, once, so nobody loses import or delete when upgrading. A later narrowing by an administrator is not undone, because the grant runs only on the way up from an older version
 * issue: Raise the PHP execution time and memory limits only for the import form, an upload and a delete, instead of for every request to the page. Viewing a log now runs with the limits the web server is configured with; the page size is already bounded
@@ -112,7 +113,6 @@
 * security: Migrate remaining slowlog SQL helpers (setup, upgrade, and post-processing queries) to prepared statements
 * feature: Adopt a Pest-based test suite and Cacti CI workflow, replacing the standalone test scripts
 * security: Fix potential security exposure with unserialize() function
-* issue: Keep the Details view open when its time span is shifted left or right; the shift request carried no action, so it returned to the Summary list
 * issue#2: Warnings issue when attempting to import a Slowlog from the CLI
 * issue: Add index to the main table to improve performance
 * feature: Allow summarizing the Details page by method and by table
