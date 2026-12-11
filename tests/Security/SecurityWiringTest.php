@@ -27,7 +27,7 @@ describe('slowlog security wiring', function () {
 		'summary filter binds wildcard value'      => "\$sql_params[] = '%' . get_request_var('filter') . '%';",
 		'date1 request is escaped in UI'           => "html_escape_request_var('date1')",
 		'date2 request is escaped in UI'           => "html_escape_request_var('date2')",
-		'tab is JSON encoded for JS'               => "json_encode(get_request_var('tab'))",
+		'import status is escaped in the list'     => "html_escape(\$entry['import_text_status'])",
 		'logid is integer cast for JS'             => "(int)get_request_var('logid')",
 	);
 

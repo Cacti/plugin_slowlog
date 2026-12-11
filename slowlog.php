@@ -1100,9 +1100,20 @@ function slowlog_view_charts(string $method): void {
 		return value.toFixed(0) + suffix;
 	}
 
+	// ApexCharts writes the tooltip title with innerHTML, and categories are table names taken
+	// from imported queries, so the title must be escaped text.
+	function slowlogTooltipTitle(value) {
+		return $('<div>').text(value === undefined || value === null ? '' : String(value)).html();
+	}
+
 	function renderChart(chartid, title, yaxislabel, categories, data, mode, height, width, drilldownField, logid, othersBucketKey) {
 		var options = {
 			id: chartid,
+			tooltip: {
+				x: {
+					formatter: slowlogTooltipTitle
+				}
+			},
 			title: {
 				text: title,
 				align: 'center',
@@ -1216,6 +1227,11 @@ function slowlog_view_charts(string $method): void {
 	function renderBoxChart(chartid, title, yaxislabel, categories, boxData, p95Data, mode, height, width) {
 		var options = {
 			id: chartid,
+			tooltip: {
+				x: {
+					formatter: slowlogTooltipTitle
+				}
+			},
 			title: {
 				text: title,
 				align: 'center',
@@ -1785,13 +1801,13 @@ function slowlog_view(): void {
 			form_selectable_cell($html, $entry['logid'], '1%');
 			form_selectable_cell(filter_value($entry['description'], get_request_var('filter')), $entry['logid']);
 			form_selectable_cell($status, $entry['logid']);
-			form_selectable_cell($entry['import_text_status'], $entry['logid']);
+			form_selectable_cell(html_escape($entry['import_text_status']), $entry['logid']);
 			form_selectable_cell($entry['logid'], $entry['logid'], '', 'right');
-			form_selectable_cell($entry['import_date'], $entry['logid'], '', 'right');
+			form_selectable_cell(html_escape($entry['import_date']), $entry['logid'], '', 'right');
 			form_selectable_cell(number_format($entry['import_lines']), $entry['logid'], '', 'right');
 			form_selectable_cell(get_daysfromtime($entry['duration']), $entry['logid'], '', 'right');
-			form_selectable_cell($entry['start_time'], $entry['logid'], '', 'right');
-			form_selectable_cell($entry['end_time'], $entry['logid'], '', 'right');
+			form_selectable_cell(html_escape($entry['start_time']), $entry['logid'], '', 'right');
+			form_selectable_cell(html_escape($entry['end_time']), $entry['logid'], '', 'right');
 			if ($can_manage) {
 				form_checkbox_cell($entry['description'], $entry['logid']);
 			}
@@ -2234,7 +2250,6 @@ function slowlog_details_filter(): void {
 			<script type='text/javascript' <?php print plugin_slowlog_csp_nonce(); ?>>
 			var date1Open = false;
 			var date2Open = false;
-var pageTab   = <?php print json_encode(get_request_var('tab'));?>;
 		var logid     = <?php print (int)get_request_var('logid');?>;
 
 			function applyFilter() {
@@ -2261,7 +2276,7 @@ var pageTab   = <?php print json_encode(get_request_var('tab'));?>;
 			}
 
 			function timeshiftFilterLeft() {
-				var strURL = 'slowlog.php?tab='+pageTab+'&header=false&logid=' + logid;
+				var strURL = 'slowlog.php?action=details&header=false&logid=' + logid;
 
 				strURL += '&shift_left=true';
 				strURL += '&date1='+encodeURIComponent($('#date1').val());
@@ -2272,7 +2287,7 @@ var pageTab   = <?php print json_encode(get_request_var('tab'));?>;
 			}
 
 			function timeshiftFilterRight() {
-				var strURL  = 'slowlog.php?tab='+pageTab+'&header=false&logid=' + logid;
+				var strURL  = 'slowlog.php?action=details&header=false&logid=' + logid;
 
 				strURL += '&shift_right=true';
 				strURL += '&date1='+encodeURIComponent($('#date1').val());

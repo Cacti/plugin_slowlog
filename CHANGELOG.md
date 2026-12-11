@@ -2,6 +2,9 @@
 
 --- 3.0 ---
 
+* security: Escape the category shown as the By Method/By Table chart tooltip title. ApexCharts writes that title as HTML, and table names come from imported queries, so a backtick-quoted name containing markup ran script for any viewer who hovered over its bar
+* security: Stop echoing the unvalidated `tab` request value into the Details view script
+* security: HTML-escape the import status and the import, start and end times in the log list
 * security: Add a management realm, "Plugin -> MySQL Slow Log Management". Importing, uploading and deleting logs now need it in addition to the viewing realm; a user who holds only the viewing realm can read the list, details, query and chart pages. The import form, an upload and a delete are refused for such a user and the list no longer shows the Import link, the checkboxes or the actions menu
 * security: Cast the numeric fields parsed from a slow log header (`Query_time`, `Lock_time`, `Rows_*`, `Bytes_sent`, `Thread_id`) to plain numbers before they are placed in the bulk `plugin_slowlog_details` INSERT; a non-numeric value is stored as 0
 * security: Escape the table name used as the option value in the Details view's table filter; names are parsed from imported queries and can contain markup characters
@@ -109,6 +112,7 @@
 * security: Migrate remaining slowlog SQL helpers (setup, upgrade, and post-processing queries) to prepared statements
 * feature: Adopt a Pest-based test suite and Cacti CI workflow, replacing the standalone test scripts
 * security: Fix potential security exposure with unserialize() function
+* issue: Keep the Details view open when its time span is shifted left or right; the shift request carried no action, so it returned to the Summary list
 * issue#2: Warnings issue when attempting to import a Slowlog from the CLI
 * issue: Add index to the main table to improve performance
 * feature: Allow summarizing the Details page by method and by table
