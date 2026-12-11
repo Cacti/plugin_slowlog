@@ -217,6 +217,25 @@ try {
 		$out['js_encoded'][$field] = strpos($js, "encodeURIComponent($('#" . ($field === 'user' ? 'myuser' : $field) . "').val())") !== false;
 	}
 
+	// the shift arrows call this page's handlers, which move the range by the selected interval
+	$out['shift_bound'] = [
+		'left'  => preg_match("/fa-backward'\)\.click\(function\(\) \{\s*timeshiftFilterLeft\(\);/", $js) === 1,
+		'right' => preg_match("/fa-forward'\)\.click\(function\(\) \{\s*timeshiftFilterRight\(\);/", $js) === 1,
+		'core'  => strpos($js, 'timeshiftGraphFilter') !== false,
+	];
+
+	$out['shift'] = [];
+
+	foreach (['left', 'right'] as $direction) {
+		$body = slowlog_e2e_request($web, 'GET', $base . '&reset=true&shift_' . $direction . '=true&predefined_timeshift=' . GTS_1_DAY .
+			'&date1=' . rawurlencode('2024-06-10 12:00') . '&date2=' . rawurlencode('2024-06-11 12:00'))['body'];
+
+		preg_match("/id='date1'[^>]*value='([^']*)'/", $body, $date1);
+		preg_match("/id='date2'[^>]*value='([^']*)'/", $body, $date2);
+
+		$out['shift'][$direction] = [$date1[1] ?? null, $date2[1] ?? null];
+	}
+
 	// 6. a table name from the log is escaped in the filter
 	$page = e2e_page('hostile', 'plugins/slowlog/slowlog.php?action=details&logid=' . $hostile . '&reset=true');
 

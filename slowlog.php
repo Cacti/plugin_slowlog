@@ -763,6 +763,21 @@ function slowlog_request_validation(): void {
 	validate_store_request_vars($filters, 'sess_sl_det');
 	// ================= input validation =================
 
+	if (isset_request_var('shift_left') || isset_request_var('shift_right')) {
+		global $graph_timeshifts_vals;
+
+		$interval = $graph_timeshifts_vals[get_filter_request_var('predefined_timeshift')] ?? '1 Day';
+		$shifted  = slowlog_shift_timespan(get_request_var('date1'), get_request_var('date2'), $interval, isset_request_var('shift_left') ? 'left' : 'right');
+
+		if ($shifted !== null) {
+			set_request_var('date1', $shifted[0]);
+			set_request_var('date2', $shifted[1]);
+
+			$_SESSION['sess_sl_det_date1'] = $shifted[0];
+			$_SESSION['sess_sl_det_date2'] = $shifted[1];
+		}
+	}
+
 	$_SESSION['sess_start_time'] = $_SESSION['sess_sl_det_date1'];
 	$_SESSION['sess_end_time']   = $_SESSION['sess_sl_det_date2'];
 }
@@ -2322,11 +2337,11 @@ function slowlog_details_filter(): void {
 					});
 
 				$('.shiftArrow.fa-backward').click(function() {
-					timeshiftGraphFilterLeft();
+					timeshiftFilterLeft();
 				});
 
 				$('.shiftArrow.fa-forward').click(function() {
-					timeshiftGraphFilterRight();
+					timeshiftFilterRight();
 				});
 
 				$('#startDate').click(function() {
