@@ -47,5 +47,6 @@ it('refuses a date or an interval it cannot read', function ($date1, $interval) 
 })->with([
 	'bad date'     => ['not a date', '1 Day'],
 	'bad interval' => ['2024-06-10 12:00', 'next monday'],
+	'unknown unit' => ['2024-06-10 12:00', '1 Bogus'],
 	'empty'        => ['2024-06-10 12:00', ''],
 ]);
