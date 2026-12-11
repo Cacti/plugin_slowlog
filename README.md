@@ -10,7 +10,7 @@ This README describes the `main` source branch.
 
 | Code | Plugin version | Minimum Cacti declared in `INFO` |
 | --- | --- | --- |
-| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 2.8 | 1.2.29 |
+| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 3.0 | 1.2.29 |
 | [Published v2.1](https://github.com/Cacti/plugin_slowlog/releases/tag/v2.1) | 2.1 | 1.2.23 |
 
 Use the published release’s assets and tagged documentation when installing that
@@ -66,7 +66,7 @@ Installation creates the tables below, loads the SQL reserved word list from
 for read access and **Plugin -> MySQL Slow Log Management** as well for imports,
 uploads and deletion. Manage grants through Cacti’s user/group permissions.
 
-On upgrade to 2.8, existing viewers and their groups receive the management realm
+On upgrade to 3.0, existing viewers and their groups receive the management realm
 once to preserve access. Administrators can narrow those grants afterward.
 
 ### Tables
