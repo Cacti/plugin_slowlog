@@ -740,11 +740,13 @@ function slowlog_request_validation(): void {
 		],
 		'date1' => [
 			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
 			'default' => cacti_sizeof($logdata) ? $logdata['start_time'] : '',
 			'options' => ['options' => 'sanitize_search_string']
 		],
 		'date2' => [
 			'filter'  => FILTER_CALLBACK,
+			'pageset' => true,
 			'default' => cacti_sizeof($logdata) ? $logdata['end_time'] : '',
 			'options' => ['options' => 'sanitize_search_string']
 		],
@@ -772,9 +774,11 @@ function slowlog_request_validation(): void {
 		if ($shifted !== null) {
 			set_request_var('date1', $shifted[0]);
 			set_request_var('date2', $shifted[1]);
+			set_request_var('page', 1);
 
 			$_SESSION['sess_sl_det_date1'] = $shifted[0];
 			$_SESSION['sess_sl_det_date2'] = $shifted[1];
+			$_SESSION['sess_sl_det_page']  = 1;
 		}
 	}
 

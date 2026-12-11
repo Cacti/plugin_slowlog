@@ -236,6 +236,12 @@ try {
 		$out['shift'][$direction] = [$date1[1] ?? null, $date2[1] ?? null];
 	}
 
+	// a shift starts again at the first page, so a page past the end of the old range shows nothing stale
+	$range = '&date1=' . rawurlencode('2024-01-01 00:00') . '&date2=' . rawurlencode('2025-01-01 00:00');
+	slowlog_e2e_request($web, 'GET', $base . '&reset=true' . $range);
+	slowlog_e2e_request($web, 'GET', $base . '&page=999');
+	e2e_page('shift-page', $base . '&shift_right=true&predefined_timeshift=' . GTS_1_DAY . $range);
+
 	// 6. a table name from the log is escaped in the filter
 	$page = e2e_page('hostile', 'plugins/slowlog/slowlog.php?action=details&logid=' . $hostile . '&reset=true');
 
