@@ -168,4 +168,13 @@ describe('slow log pages against a real Cacti', function () {
 	it('offers the file upload form', function () {
 		expect(slowlog_e2e_observe('views_flow.php')['form_has_upload'])->toBeTrue();
 	});
+
+	it('shifts the Details date range by the selected interval with its own arrow handlers', function () {
+		$o = slowlog_e2e_observe('views_flow.php');
+
+		expect($o['shift_bound'])->toBe(['left' => true, 'right' => true, 'core' => false]);
+		expect($o['shift']['left'])->toBe(['2024-06-09 12:00', '2024-06-10 12:00']);
+		expect($o['shift']['right'])->toBe(['2024-06-11 12:00', '2024-06-12 12:00']);
+		expect(slowlog_e2e_page('shift-page')['rows'])->toBeGreaterThan(0);
+	});
 });

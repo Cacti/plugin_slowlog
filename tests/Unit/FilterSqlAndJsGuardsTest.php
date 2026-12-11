@@ -30,8 +30,14 @@ describe('filter SQL and JS guards in slowlog.php', function () {
 		expect($source)->not->toContain("description LIKE '%%");
 	});
 
-	it('JSON-encodes the pageTab assignment for JS', function () use ($source) {
-		expect($source)->toContain("var pageTab   = <?php print json_encode(get_request_var('tab'));?>;");
+	it('keeps the time shift on the Details view instead of echoing a request tab', function () use ($source) {
+		expect($source)->not->toContain('pageTab');
+		expect(substr_count($source, "'slowlog.php?action=details&header=false&logid=' + logid"))->toBe(2);
+	});
+
+	it('escapes chart tooltip titles, which ApexCharts writes as HTML', function () use ($source) {
+		expect(substr_count($source, 'formatter: slowlogTooltipTitle'))->toBe(2);
+		expect($source)->toContain("return \$('<div>').text(");
 	});
 
 	it('integer-casts the logid assignment for JS', function () use ($source) {

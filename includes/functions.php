@@ -394,6 +394,48 @@ function slowlog_apply_request_limits(string $action): bool {
 const SLOWLOG_MAX_PAGE_ROWS = 1000;
 
 /**
+ * Moves the Details view's date range earlier or later by one time shift interval.
+ *
+ * Called from slowlog_request_validation() when the shift arrows are used.
+ *
+ * @param string $date1     The start of the range.
+ * @param string $date2     The end of the range.
+ * @param string $interval  A Cacti time shift such as '30 Min' or '1 Day'.
+ * @param string $direction 'left' for earlier, anything else for later.
+ *
+ * @return array{0: string, 1: string}|null The shifted range, or null when a date or the
+ *                                          interval cannot be read.
+ */
+function slowlog_shift_timespan(string $date1, string $date2, string $interval, string $direction): ?array {
+	if (!preg_match('/^\d+ [A-Za-z]+$/', $interval)) {
+		return null;
+	}
+
+	$sign  = $direction === 'left' ? '-' : '+';
+	$begin = strtotime($date1);
+	$end   = strtotime($date2);
+
+	if ($begin === false || $end === false) {
+		return null;
+	}
+
+	$shifted = strtotime($sign . $interval, $begin);
+
+	if ($shifted === false) {
+		return null;
+	}
+
+	// Move the end by the same number of seconds as the start; shifting each end by a calendar
+	// month on its own can reverse the range (January 31 + 1 month is after February 1 + 1 month).
+	$end  += $shifted - $begin;
+	$begin = $shifted;
+
+	$format = fn (string $date): string => strlen(trim($date)) > 16 ? 'Y-m-d H:i:s' : 'Y-m-d H:i';
+
+	return [date($format($date1), $begin), date($format($date2), $end)];
+}
+
+/**
  * Bounds the rows-per-page and page number taken from the request before they are used in
  * a LIMIT clause. The request filter only checks that they are integers, so zero, negative
  * and very large values would otherwise reach the query; a huge page size loads every

@@ -10,7 +10,7 @@ This README describes the `main` source branch.
 
 | Code | Plugin version | Minimum Cacti declared in `INFO` |
 | --- | --- | --- |
-| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 2.8 | 1.2.29 |
+| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 3.0 | 1.2.29 |
 | [Published v2.1](https://github.com/Cacti/plugin_slowlog/releases/tag/v2.1) | 2.1 | 1.2.23 |
 
 Use the published release’s assets and tagged documentation when installing that
@@ -44,8 +44,8 @@ The analysis is deliberately simple.
   Cacti 1.2.x.
 * MySQL or MariaDB for the Cacti database. On MariaDB the three large per-query tables use the
   Aria engine; on MySQL they use InnoDB.
-* PHP 8.2 or later, matching Cacti 1.2.x. The CI workflow tests PHP 8.2 through 8.5 and includes a
-  non-blocking PHP 8.6 experimental job. Cacti may require a higher PHP version
+* PHP 8.2 or later, matching Cacti 1.2.x. The CI workflow tests PHP 8.2 through 8.6, and every
+  version must pass. Cacti may require a higher PHP version
   than the plugin does.
 * The PHP binary that Cacti is configured to use (the `path_php_binary` setting), because uploads
   are imported by a background `php` process started with it.
@@ -66,7 +66,7 @@ Installation creates the tables below, loads the SQL reserved word list from
 for read access and **Plugin -> MySQL Slow Log Management** as well for imports,
 uploads and deletion. Manage grants through Cacti’s user/group permissions.
 
-On upgrade to 2.8, existing viewers and their groups receive the management realm
+On upgrade to 3.0, existing viewers and their groups receive the management realm
 once to preserve access. Administrators can narrow those grants afterward.
 
 ### Tables
