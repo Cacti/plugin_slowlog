@@ -419,12 +419,16 @@ function slowlog_shift_timespan(string $date1, string $date2, string $interval, 
 		return null;
 	}
 
-	$begin = strtotime($sign . $interval, $begin);
-	$end   = strtotime($sign . $interval, $end);
+	$shifted = strtotime($sign . $interval, $begin);
 
-	if ($begin === false || $end === false) {
+	if ($shifted === false) {
 		return null;
 	}
+
+	// Move the end by the same number of seconds as the start; shifting each end by a calendar
+	// month on its own can reverse the range (January 31 + 1 month is after February 1 + 1 month).
+	$end  += $shifted - $begin;
+	$begin = $shifted;
 
 	$format = fn (string $date): string => strlen(trim($date)) > 16 ? 'Y-m-d H:i:s' : 'Y-m-d H:i';
 
