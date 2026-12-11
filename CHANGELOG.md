@@ -93,7 +93,7 @@
 * refactor: Add PHPDoc/native return and parameter type declarations to every function in the plugin, verified against a PHPStan level 8 analysis run (0 errors, no baseline/ignores) using Cacti core's own PHPStan/PHP-CS-Fixer baseline config - analysis tooling was run locally only and is not part of this repo
 * refactor: Replace raw `CREATE TABLE` statements in `setup.php` with `api_plugin_db_table_create()`/`api_plugin_db_add_column()`, and re-run schema sync during upgrade instead of only on install
 * dev: Batch permission changes in plugin CI and fail the log check when the Cacti log is missing or unreadable. Remove unsupported Composer quality steps from the Cacti 1.2.x fixture
-* dev: Add PHP 8.5 to the CI matrix and run PHP 8.6 from stable setup-php as a non-blocking job
+* dev: Add PHP 8.5 to the CI matrix and run PHP 8.6 from stable setup-php as a required job
 * dev: Refresh the README for release/source compatibility, installation guidance and source-checked behavior, and move the contributor guidance to AGENTS.md
 * dev: Replace constructs deprecated in PHP 8.5 in the end-to-end test client (`curl_close()`); the replacements also run on PHP 8.2
 * dev: Run the CI poller with the shared runner group so RRD files and structured directories pass permission verification

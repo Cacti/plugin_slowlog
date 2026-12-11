@@ -44,8 +44,8 @@ The analysis is deliberately simple.
   Cacti 1.2.x.
 * MySQL or MariaDB for the Cacti database. On MariaDB the three large per-query tables use the
   Aria engine; on MySQL they use InnoDB.
-* PHP 8.2 or later, matching Cacti 1.2.x. The CI workflow tests PHP 8.2 through 8.5 and includes a
-  non-blocking PHP 8.6 experimental job. Cacti may require a higher PHP version
+* PHP 8.2 or later, matching Cacti 1.2.x. The CI workflow tests PHP 8.2 through 8.6, and every
+  version must pass. Cacti may require a higher PHP version
   than the plugin does.
 * The PHP binary that Cacti is configured to use (the `path_php_binary` setting), because uploads
   are imported by a background `php` process started with it.
