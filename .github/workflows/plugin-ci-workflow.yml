@@ -37,9 +37,10 @@ concurrency:
 
 jobs:
   integration-test:
-    uses: Cacti/.github/.github/workflows/plugin-ci.yml@dfb8062b804056631a9f0e52614eb532ed459eca # main 2026-12-12
+    uses: somethingwithproof/cacti-dotgithub/.github/workflows/plugin-ci.yml@d5aeca294e437aa93c6387dab9e63acb84783fcf # TEMPORARY: moves to Cacti/.github once the gap PR merges
     with:
       plugin_dir: slowlog
+      keep_url_path: true
       tools_ref: e22a776cb7e18d7da8976ed64fef0d061b6d25d3
       test_command: |
         export SLOWLOG_E2E=1
