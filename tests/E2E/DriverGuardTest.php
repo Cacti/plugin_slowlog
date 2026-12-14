@@ -77,6 +77,12 @@ it('shared helper file defines functions only and ends a web request with a 404'
 	expect(slowlog_e2e_run_driver('e2e_common.php', array()))->toBe('');
 });
 
+it('coverage recorder prints nothing without the test environment', function () {
+	expect(slowlog_e2e_run_driver('e2e_coverage.php', array()))->toBe('');
+	expect(slowlog_e2e_run_driver('e2e_coverage.php', array('SLOWLOG_COV_DIR' => sys_get_temp_dir())))->toBe('');
+	expect(file_get_contents(__DIR__ . '/e2e_coverage.php'))->toContain("if (PHP_SAPI !== 'cli-server' || !is_dir((string) getenv('SLOWLOG_COV_DIR'))");
+});
+
 it('keeps the E2E fixtures free of PHP code', function () {
 	foreach (glob(__DIR__ . '/fixtures/*') as $fixture) {
 		expect(pathinfo($fixture, PATHINFO_EXTENSION))->not->toBe('php');

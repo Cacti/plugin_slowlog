@@ -204,7 +204,8 @@ include/vendor/bin/pest --configuration=plugins/slowlog/phpunit.xml --coverage-c
 php tests/bin/patch-coverage.php coverage/clover.xml origin/main 100
 ```
 
-The second command runs from the plugin directory. Two more checks, also run from the plugin
+The second command runs from the plugin directory. The lines of `slowlog.php` count only when the
+end-to-end tests run, with `SLOWLOG_E2E=1`, an installed Cacti and Xdebug. Two more checks, also run from the plugin
 directory, are part of the workflow:
 
 ```

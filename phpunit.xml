@@ -29,6 +29,7 @@
     <source>
         <include>
             <file>setup.php</file>
+            <file>slowlog.php</file>
             <directory>includes</directory>
         </include>
     </source>
