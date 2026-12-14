@@ -160,9 +160,15 @@ function form_save(): void {
 			// Stage the upload outside of PHP's request-scoped tmp handling - the
 			// heavy ingest below runs in a background worker after this request ends,
 			// and the original tmp_name is deleted as soon as we return.
-			$import_path = sys_get_temp_dir() . '/slowlog_upload_' . uniqid('', true) . '.log';
+			$import_path = sys_get_temp_dir() . '/slowlog_upload_' . bin2hex(random_bytes(16)) . '.log';
 
-			if (!move_uploaded_file($_FILES['import_file']['tmp_name'], $import_path)) {
+			// move_uploaded_file() sets the mode from the umask, and the queries in a
+			// slow log can hold data that other accounts on this host must not read.
+			$umask  = umask(0077);
+			$staged = move_uploaded_file($_FILES['import_file']['tmp_name'], $import_path);
+			umask($umask);
+
+			if (!$staged) {
 				raise_message('slowlog_upload_failed', __('ERROR: Unable to stage the uploaded Slowlog file for import.', 'slowlog'), MESSAGE_LEVEL_ERROR);
 
 				header('Location: slowlog.php');

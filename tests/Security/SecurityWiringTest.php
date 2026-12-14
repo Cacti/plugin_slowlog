@@ -29,6 +29,7 @@ describe('slowlog security wiring', function () {
 		'date2 request is escaped in UI'           => "html_escape_request_var('date2')",
 		'import status is escaped in the list'     => "html_escape(\$entry['import_text_status'])",
 		'logid is integer cast for JS'             => "(int)get_request_var('logid')",
+		'staged upload has a random name'          => "'/slowlog_upload_' . bin2hex(random_bytes(16)) . '.log'",
 	);
 
 	foreach ($expectations as $label => $needle) {
@@ -36,4 +37,8 @@ describe('slowlog security wiring', function () {
 			expect($source)->toContain($needle);
 		});
 	}
+
+	it('stages the upload readable only by its owner', function () use ($source) {
+		expect($source)->toMatch('/\$umask\s*=\s*umask\(0077\);\s*\$staged\s*=\s*move_uploaded_file\([^;]+;\s*umask\(\$umask\);/');
+	});
 });
