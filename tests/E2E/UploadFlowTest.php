@@ -55,7 +55,7 @@ describe('slow log upload against a real Cacti', function () {
 	});
 
 	it('restores the umask of the web server after a failed and a successful upload', function (string $upload) {
-		expect(decoct(slowlog_e2e_observe('upload_flow.php')[$upload]['umask']))->toBe('22');
+		expect(decoct(slowlog_e2e_observe('upload_flow.php')[$upload]['umask']))->toBe('27');
 	})->with(['first', 'second']);
 
 	it('hands the staged file to the worker, which imports and removes it', function () {

@@ -51,8 +51,8 @@ file_put_contents($worker, '#!/bin/sh' . "\n"
 	. 'mv "$note.part" "$note.txt"' . "\n");
 chmod($worker, 0700);
 
-// a usual web server umask, which leaves new files readable by everyone
-umask(0022);
+// a web server umask that leaves new files readable by the group
+umask(0027);
 
 $web = slowlog_e2e_web_start($tmp, ['sys_temp_dir' => $stage, 'upload_tmp_dir' => $tmp . '/upload', 'session.save_path' => $tmp . '/session']);
 
