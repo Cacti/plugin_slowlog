@@ -160,11 +160,10 @@ foreach ($clover->xpath('//file') as $file) {
  * Empty by default; add entries per repository as the need arises.
  */
 $unmeasured_allowlist = [
-	// Web UI / CLI entry points: slowlog.php chdir + require include/auth.php and
-	// import_log.php require include/cli_check.php, then dispatch on request/CLI
-	// args, so neither can be loaded into the isolated unit process. Their logic
-	// lives in the measured includes/functions.php.
-	'slowlog.php',
+	// CLI entry point: import_log.php requires include/cli_check.php, then dispatches
+	// on its arguments, so it cannot be loaded into the isolated unit process. Its
+	// logic lives in the measured includes/functions.php. slowlog.php is measured: the
+	// E2E tests record the lines their requests run there.
 	'import_log.php',
 ];
 $unmeasured            = array_values(array_diff(array_keys($changed), array_keys($measured)));

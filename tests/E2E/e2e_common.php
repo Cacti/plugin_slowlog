@@ -126,10 +126,17 @@ function slowlog_e2e_observe(string $driver): array {
 	putenv('SLOWLOG_E2E_TMP=' . $tmp);
 	putenv('SLOWLOG_COV_TAG=' . basename($driver, '.php'));
 
+	if (slowlog_e2e_coverage_active()) {
+		mkdir($tmp . '/coverage', 0700);
+		putenv('SLOWLOG_COV_DIR=' . $tmp . '/coverage');
+	}
+
 	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/plugins/slowlog/tests/E2E/' . $driver) . ' 2>&1', $output, $status);
 
 	putenv('SLOWLOG_E2E_TMP');
 	putenv('SLOWLOG_COV_TAG');
+	putenv('SLOWLOG_COV_DIR');
+	slowlog_e2e_merge_coverage($tmp . '/coverage');
 	slowlog_e2e_restore_log($root, $before);
 	slowlog_e2e_remove_tree($tmp);
 
@@ -138,6 +145,29 @@ function slowlog_e2e_observe(string $driver): array {
 	$cache[$driver] = is_array($json) ? $json : ['driver_failed' => 'exit status ' . $status . "\n" . implode("\n", $output)];
 
 	return $cache[$driver];
+}
+
+/**
+ * @return bool Whether this test run collects coverage with Xdebug, which the web server can then do as well.
+ */
+function slowlog_e2e_coverage_active(): bool {
+	return class_exists('PHPUnit\\Runner\\CodeCoverage') && PHPUnit\Runner\CodeCoverage::instance()->isActive()
+		&& function_exists('xdebug_info') && in_array('coverage', xdebug_info('mode'), true);
+}
+
+/**
+ * Adds the lines that e2e_coverage.php recorded in the web server to the coverage of the running test.
+ *
+ * @param string $dir The directory that holds one JSON file per request.
+ */
+function slowlog_e2e_merge_coverage(string $dir): void {
+	foreach (glob($dir . '/*.json') ?: [] as $file) {
+		$lines = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+		PHPUnit\Runner\CodeCoverage::instance()->codeCoverage()->append(
+			SebastianBergmann\CodeCoverage\Data\RawCodeCoverageData::fromXdebugWithoutPathCoverage($lines)
+		);
+	}
 }
 
 /**
@@ -219,16 +249,28 @@ function slowlog_e2e_remove_tree(string $dir): void {
  * Starts PHP's built-in web server on the installed Cacti, served under /cacti/ because Cacti builds
  * its links from url_path.
  *
+ * @param array<string, string> $ini PHP settings for the server.
+ *
  * @return array<string, mixed> The handle the other web helpers take.
  */
-function slowlog_e2e_web_start(string $tmp): array {
+function slowlog_e2e_web_start(string $tmp, array $ini = []): array {
 	$port = 18000 + (getmypid() % 1000);
 	$web  = ['port' => $port, 'base' => '127.0.0.1:' . $port, 'jar' => $tmp . '/jar-' . getmypid(), 'docroot' => $tmp . '/docroot-' . getmypid()];
 
 	mkdir($web['docroot']);
 	symlink(slowlog_e2e_root(), $web['docroot'] . '/cacti');
 
-	$web['proc'] = proc_open([PHP_BINARY, '-S', $web['base'], '-t', $web['docroot']], [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes);
+	if (is_dir((string) getenv('SLOWLOG_COV_DIR'))) {
+		$ini += ['xdebug.mode' => 'coverage', 'auto_prepend_file' => __DIR__ . '/e2e_coverage.php'];
+	}
+
+	$command = [PHP_BINARY];
+
+	foreach ($ini as $name => $value) {
+		array_push($command, '-d', $name . '=' . $value);
+	}
+
+	$web['proc'] = proc_open(array_merge($command, ['-S', $web['base'], '-t', $web['docroot']]), [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes);
 
 	for ($i = 0; $i < 100; $i++) {
 		$sock = @fsockopen('127.0.0.1', $port, $errno, $errstr, 0.2);
