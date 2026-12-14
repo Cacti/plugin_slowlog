@@ -19,13 +19,6 @@
  +-------------------------------------------------------------------------+
 
 /*
- * Driver for DeleteConfirmationFlowTest. Starts PHP's built-in web server on the installed Cacti, signs in
- * over HTTP as an administrator, and walks the delete confirmation: select logs, open the confirmation
- * page, confirm, and the requests that must not delete anything. Prints one JSON object on the last line
- * of output.
- */
-
-/*
  * auto_prepend_file for the web server that slowlog_e2e_web_start() runs. slowlog.php needs a signed in
  * request, so the test process cannot load it; this records the lines a request runs there and writes them
  * as one JSON file per request, which slowlog_e2e_merge_coverage() adds to the coverage of the test run.

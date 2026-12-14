@@ -19,13 +19,6 @@
  +-------------------------------------------------------------------------+
 
 /*
- * Driver for DeleteConfirmationFlowTest. Starts PHP's built-in web server on the installed Cacti, signs in
- * over HTTP as an administrator, and walks the delete confirmation: select logs, open the confirmation
- * page, confirm, and the requests that must not delete anything. Prints one JSON object on the last line
- * of output.
- */
-
-/*
  * Driver for UploadFlowTest. Starts PHP's built-in web server on the installed Cacti, signs in over HTTP
  * as an administrator, and uploads a slow log through the import form: once while the file cannot be
  * staged, then twice with success. The PHP binary that Cacti starts the import worker with is replaced by

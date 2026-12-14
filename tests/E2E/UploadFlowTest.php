@@ -19,13 +19,6 @@
  +-------------------------------------------------------------------------+
 
 /*
- * Driver for DeleteConfirmationFlowTest. Starts PHP's built-in web server on the installed Cacti, signs in
- * over HTTP as an administrator, and walks the delete confirmation: select logs, open the confirmation
- * page, confirm, and the requests that must not delete anything. Prints one JSON object on the last line
- * of output.
- */
-
-/*
  * A slow log uploaded through the import form of an installed Cacti. The driver starts PHP's built-in web
  * server on the Cacti tree. Needs SLOWLOG_E2E=1 and an installed Cacti with the plugin enabled; the CI
  * integration job provides both. Without them these tests are skipped.
