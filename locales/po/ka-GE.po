@@ -4,18 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: Cacti\n"
-"Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-10-24 04:06-0600\n"
-"PO-Revision-Date: 2026-11-27 18:00-0800\n"
-"Last-Translator: The Cacti Group <developers@cacti.net>\n"
-"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/core/ka/>\n"
-"Language: ka-GE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+msgstr "Project-Id-Version: Cacti\nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-10-24 04:06-0600\nPO-Revision-Date: 2026-12-15 09:18+0000\nLast-Translator: Ekaterine papava <papava.e@gtu.ge>\nLanguage-Team: Georgian <https://translate.cacti.net/projects/cacti/slowlog/ka/>\nLanguage: ka-GE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: import_log.php
 #, php-format
@@ -181,7 +170,7 @@ msgstr "თქვენ უნდა აირჩიოთ მინიმუმ
 
 #: slowlog.php
 msgid "Yes"
-msgstr "დიახ"
+msgstr "კი"
 
 #: slowlog.php
 msgid "No"
@@ -366,7 +355,7 @@ msgstr "ბლოკირების დრო"
 
 #: slowlog.php
 msgid "Sent"
-msgstr "გაგზავნილი"
+msgstr "გაგზავნილია"
 
 #: slowlog.php
 msgid "Examined"
@@ -411,7 +400,7 @@ msgstr "ცხრილის არჩევა"
 
 #: slowlog.php
 msgid "Selected"
-msgstr "მონიშნული"
+msgstr "მონიშნულია"
 
 #: slowlog.php
 msgid "Others"
@@ -559,11 +548,11 @@ msgstr "ნაგულისხმევი"
 
 #: slowlog.php
 msgid "From"
-msgstr "საწყისი"
+msgstr "საიდან"
 
 #: slowlog.php
 msgid "Start Date Selector"
-msgstr "საწყისი თარიღის ამომრჩევი"
+msgstr "დაწყების თარიღის ამრჩევი"
 
 #: slowlog.php
 msgid "To"
@@ -571,19 +560,19 @@ msgstr "სადამდე"
 
 #: slowlog.php
 msgid "End Date Selector"
-msgstr "საბოლოო თარიღის ამომრჩევი"
+msgstr "დასრულების თარიღის ამრჩევი"
 
 #: slowlog.php
 msgid "Shift Time Backward"
-msgstr "დროის უკან გადაწევა"
+msgstr "დროის წანაცვლება უკან"
 
 #: slowlog.php
 msgid "Define Shifting Interval"
-msgstr "გადაწევის ინტერვალის განსაზღვრა"
+msgstr "წანაცვლების ინტერვალის აღწერა"
 
 #: slowlog.php
 msgid "Shift Time Forward"
-msgstr "დროის წინ გადაწევა"
+msgstr "დროის წანაცვლება წინ"
 
 #: slowlog.php
 msgid "Custom"
