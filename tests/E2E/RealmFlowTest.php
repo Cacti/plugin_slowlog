@@ -49,7 +49,7 @@ describe('management realm upgrade against a real Cacti', function () {
 
 		expect($o['after_upgrade']['registered'])->toBeTrue();
 		expect($o['after_upgrade']['grants'])->toBe(['viewer' => true, 'grouped' => true, 'other' => false]);
-		expect($o['after_upgrade']['version'])->toBe('3.0');
+		expect($o['after_upgrade']['version'])->toBe(parse_ini_file(__DIR__ . '/../../INFO', true)['info']['version']);
 		expect($o['admin_has_it'])->toBeTrue();
 	});
 

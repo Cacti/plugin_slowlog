@@ -1,8 +1,8 @@
 ## ChangeLog
 
---- develop ---
+--- 3.0.1 ---
 
-* security: Create the staged upload with a random name and readable only by the web server user
+* security#88: Create the staged upload with a random name and readable only by the web server user
 
 --- 3.0 ---
 

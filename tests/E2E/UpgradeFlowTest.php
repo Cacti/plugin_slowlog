@@ -38,10 +38,10 @@ describe('version upgrade against a real Cacti', function () {
 		expect(slowlog_e2e_observe('upgrade_flow.php')['driver_failed'] ?? '')->toBe('');
 	});
 
-	it('widens the old column widths and records version 3.0', function () {
+	it('widens the old column widths and records the current version', function () {
 		$o = slowlog_e2e_observe('upgrade_flow.php');
 
-		expect($o['version'])->toBe('3.0');
+		expect($o['version'])->toBe(parse_ini_file(__DIR__ . '/../../INFO', true)['info']['version']);
 		expect($o['widths'])->toBe([
 			'plugin_slowlog_details.user'              => 128,
 			'plugin_slowlog_details.ip_address'        => 45,

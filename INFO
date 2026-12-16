@@ -1,6 +1,6 @@
 [info]
 name = slowlog
-version = 3.0
+version = 3.0.1
 longname = MySQL/MariaDB Slow Log Viewer
 author = The Cacti Group
 email = 
