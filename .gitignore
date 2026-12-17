@@ -1,8 +1,3 @@
-/tests/fixtures/*.log
-
-# Compiled gettext translation files are generated from locales/po/*.po by
-# Weblate after merge; only locales/po/cacti.pot should be committed in PRs.
-locales/po/*.mo
-locales/LC_MESSAGES/*.mo
-
-locales/po/*.po
+# PHPUnit cache and coverage output (phpunit.xml cacheDirectory; coverage/clover.xml)
+/.phpunit.cache/
+/coverage/
