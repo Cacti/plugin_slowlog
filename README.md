@@ -10,7 +10,8 @@ This README describes the `main` source branch.
 
 | Code | Plugin version | Minimum Cacti declared in `INFO` |
 | --- | --- | --- |
-| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 3.0 | 1.2.29 |
+| [Source branch](https://github.com/Cacti/plugin_slowlog/blob/main/INFO) | 3.0.1 | 1.2.29 |
+| [Published v3.0](https://github.com/Cacti/plugin_slowlog/releases/tag/v3.0) | 3.0 | 1.2.29 |
 | [Published v2.1](https://github.com/Cacti/plugin_slowlog/releases/tag/v2.1) | 2.1 | 1.2.23 |
 
 Use the published release’s assets and tagged documentation when installing that
