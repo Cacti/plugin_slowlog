@@ -131,7 +131,7 @@ function slowlog_e2e_observe(string $driver): array {
 		putenv('SLOWLOG_COV_DIR=' . $tmp . '/coverage');
 	}
 
-	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/plugins/slowlog/tests/E2E/' . $driver) . ' 2>&1', $output, $status);
+	exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/plugins/slowlog/tests/e2e/' . $driver) . ' 2>&1', $output, $status);
 
 	putenv('SLOWLOG_E2E_TMP');
 	putenv('SLOWLOG_COV_TAG');

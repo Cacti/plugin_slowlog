@@ -94,7 +94,7 @@ try {
 	$out['version']      = db_fetch_cell_prepared('SELECT version FROM plugin_config WHERE directory = ?', ['slowlog']);
 	$out['widths']       = e2e_widths($columns);
 	$out['tests_pruned'] = !is_dir($scratch . '/plugins/slowlog/tests');
-	$out['real_intact']  = is_file($plugin . '/tests/bin/patch-coverage.php') && is_file($plugin . '/tests/E2E/fixtures/sample-slow.log');
+	$out['real_intact']  = is_file($plugin . '/tests/bin/patch-coverage.php') && is_file($plugin . '/tests/e2e/fixtures/sample-slow.log');
 } finally {
 	$config['base_path'] = $real_base;
 
