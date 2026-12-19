@@ -34,7 +34,7 @@ if (PHP_SAPI !== 'cli' || getenv('SLOWLOG_E2E') !== '1' || !is_dir((string) gete
 
 require_once __DIR__ . '/e2e_boot.php';
 
-$fixture = $plugin . '/tests/E2E/fixtures/sample-slow.log';
+$fixture = $plugin . '/tests/e2e/fixtures/sample-slow.log';
 $out     = ['scenarios' => []];
 $made    = [];
 

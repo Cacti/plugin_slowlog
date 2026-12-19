@@ -26,7 +26,7 @@
  * the CI integration job provides both. Without them these tests are skipped.
  */
 
-require_once __DIR__ . '/../E2E/e2e_common.php';
+require_once __DIR__ . '/../e2e/e2e_common.php';
 
 describe('literal storage in a real database', function () {
 	beforeEach(function () {
