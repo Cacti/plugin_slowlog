@@ -69,7 +69,7 @@ function e2e_upload(string $name): string {
 	$form = slowlog_e2e_request($web, 'GET', 'plugins/slowlog/slowlog.php?action=edit')['body'];
 
 	return slowlog_e2e_request($web, 'POST', 'plugins/slowlog/slowlog.php?action=import', [
-		'import_file'           => new CURLFile($plugin . '/tests/E2E/fixtures/sample-slow.log', 'text/plain', 'sample-slow.log'),
+		'import_file'           => new CURLFile($plugin . '/tests/e2e/fixtures/sample-slow.log', 'text/plain', 'sample-slow.log'),
 		'description'           => $name,
 		'length'                => '-1',
 		'table_mode'            => 'all',

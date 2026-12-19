@@ -10,7 +10,7 @@
  * slowlog_draw_navigation_text() in setup.php.
  *
  * slowlog_config_arrays() is exercised indirectly through
- * SlowlogCheckUpgradeTest.php (it is a thin wrapper around
+ * slowlog_check_upgrade_test.php (it is a thin wrapper around
  * slowlog_check_upgrade()), so it is not duplicated here.
  */
 

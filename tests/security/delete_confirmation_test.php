@@ -24,7 +24,7 @@
  * submits the form therefore confirms the delete, so the No and Return controls must be
  * plain buttons that navigate away instead of submitting. form_actions() lives in
  * slowlog.php, which cannot be loaded into the unit process, so the form markup is checked
- * from the source. The full request flow is covered by tests/E2E/DeleteConfirmationTest.php.
+ * from the source. The full request flow is covered by tests/e2e/delete_confirmation_test.php.
  */
 
 it('does not render the No or Return control as a submit button', function () {

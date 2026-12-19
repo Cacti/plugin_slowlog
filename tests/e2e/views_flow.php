@@ -120,7 +120,7 @@ try {
 
 	// 1. the upload page: a good log, a missing file, a reference list that is required, a bad file, a mode that is not
 	// one, and a length that is not a number
-	$fixture = $plugin . '/tests/E2E/fixtures/sample-slow.log';
+	$fixture = $plugin . '/tests/e2e/fixtures/sample-slow.log';
 	$small   = $tmp . '/small.log';
 
 	file_put_contents($small, implode("\n", ['# Time: 240115  1:02:03', '# User@Host: w[w] @ h [10.0.0.5]', '# Query_time: 1.0  Lock_time: 0.0  Rows_sent: 1  Rows_examined: 1', 'SET timestamp=1705280523;', 'SELECT 1 FROM host;', '# Time: 240115  1:02:09', '']));
