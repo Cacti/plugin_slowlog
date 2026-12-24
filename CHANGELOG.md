@@ -4,6 +4,8 @@
 
 * security#88: Create the staged upload with a random name and readable only by the web server user
 
+* issue#94: Include PHP files under includes/ in Pest coverage reports
+
 --- 3.0 ---
 
 * security: Escape the category shown as the By Method/By Table chart tooltip title. ApexCharts writes that title as HTML, and table names come from imported queries, so a backtick-quoted name containing markup ran script for any viewer who hovered over its bar

@@ -30,7 +30,7 @@
         <include>
             <file>setup.php</file>
             <file>slowlog.php</file>
-            <directory suffix="_test.php">includes</directory>
+            <directory suffix=".php">includes</directory>
         </include>
     </source>
 </phpunit>
