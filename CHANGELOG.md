@@ -4,7 +4,7 @@
 
 * security#88: Create the staged upload with a random name and readable only by the web server user
 
-* issue#94: Include PHP files under includes/ in Pest coverage reports
+* issue#94: Include PHP files under includes/ in Pest coverage and isolate the upgrade fixtures for parallel test runs
 
 --- 3.0 ---
 
