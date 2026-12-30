@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- 3.0.2 ---
+
+* issue#97: Leave the MariaDB query plan header lines out of the stored query text
+
 --- 3.0.1 ---
 
 * security#88: Create the staged upload with a random name and readable only by the web server user

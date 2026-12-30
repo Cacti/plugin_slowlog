@@ -77,3 +77,23 @@ it('drops the local-server prologue without leaking it into a query', function (
 	expect($rows[0]['query'])->toBe('SELECT keep; ');
 	expect($rows[0]['oquery'])->toBe("SELECT keep;\n");
 });
+
+it('leaves header lines before the statement out of the query', function () {
+	$stream = fopen('php://temp', 'r+');
+	fwrite($stream, "# Time: 240101 00:00:00\n# Full_scan: Yes  Full_join: No\n# Filesort: No\n#\n# explain: id 1\n#\nSET timestamp=1;\nSELECT 1\n# kept, inside the statement\nFROM t;\n");
+	rewind($stream);
+	try { $rows = iterator_to_array(slowlog_parse_log_stream($stream)); } finally { fclose($stream); }
+	expect($rows[0]['query'])->toBe('SELECT 1 # kept, inside the statement FROM t; ');
+});
+
+it('keeps only the statements of a MariaDB log written with query plans and EXPLAIN', function () {
+	// written by MariaDB 11.8 with log_slow_verbosity=query_plan,explain
+	$stream = fopen(__DIR__ . '/../fixtures/mariadb-11.8-explain.log', 'r');
+
+	try { $rows = iterator_to_array(slowlog_parse_log_stream($stream)); } finally { fclose($stream); }
+
+	expect(array_column($rows, 'oquery'))->toBe([
+		"use `cacti`;\n# app: billing\nSELECT id, total\nFROM zz_orders\n# newest first\nORDER BY id DESC;\n",
+		"SELECT COUNT(*) FROM zz_orders;\n",
+	])->and(implode('', array_column($rows, 'query')))->not->toContain('explain');
+});
