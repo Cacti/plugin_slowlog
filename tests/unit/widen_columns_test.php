@@ -127,3 +127,33 @@ it('reports success from the upgrade when every step succeeds', function () {
 
 	expect(slowlog_upgrade_tables())->toBeTrue();
 });
+
+it('drops on update from the entry date only where it is set', function () {
+	$alters = fn () => array_values(array_filter($GLOBALS['__test_db_calls'],
+		fn ($call) => $call['fn'] === 'db_execute' && str_contains($call['sql'], 'MODIFY COLUMN `date`')));
+
+	slowlog_test_mock_db('db_fetch_cell_prepared', 'EXTRA', '');
+
+	expect(slowlog_keep_entry_dates())->toBeTrue()->and($alters())->toBe([]);
+
+	slowlog_test_mock_db('db_fetch_cell_prepared', 'EXTRA', 'on update current_timestamp()');
+
+	expect(slowlog_keep_entry_dates())->toBeTrue()
+		->and($alters())->toHaveCount(1)
+		->and($alters()[0]['sql'])->not->toContain('ON UPDATE');
+});
+
+it('reports a failed change of the entry date so the upgrade is retried', function () {
+	slowlog_test_mock_db('db_table_exists', 'plugin_slowlog', true);
+	slowlog_test_mock_db('db_fetch_cell_prepared', 'information_schema', '128');
+	slowlog_test_mock_db('db_fetch_cell_prepared', 'EXTRA', 'on update current_timestamp()');
+	slowlog_test_mock_db('db_execute', 'MODIFY COLUMN `date`', false);
+
+	expect(slowlog_upgrade_tables())->toBeFalse();
+});
+
+it('creates the logged date without an automatic update', function () {
+	$date = array_column(slowlog_details_table_data()['columns'], null, 'name')['date'];
+
+	expect($date)->toBe(['name' => 'date', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP']);
+});

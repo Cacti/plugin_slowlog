@@ -66,12 +66,13 @@ function slowlog_details_table_data(): array {
 	$data              = [];
 	$data['columns'][] = ['name' => 'logentry', 'type' => 'bigint(20)', 'unsigned' => true, 'NULL' => false, 'auto_increment' => true];
 	$data['columns'][] = ['name' => 'logid', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => false];
-	$data['columns'][] = ['name' => 'date', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP', 'on_update' => 'CURRENT_TIMESTAMP'];
+	$data['columns'][] = ['name' => 'date', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP'];
 	$data['columns'][] = ['name' => 'user', 'type' => 'varchar(128)', 'NULL' => false];
 	$data['columns'][] = ['name' => 'host', 'type' => 'varchar(255)', 'NULL' => false];
 	$data['columns'][] = ['name' => 'ip_address', 'type' => 'varchar(45)', 'NULL' => false];
-	$data['columns'][] = ['name' => 'query_time', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => false];
-	$data['columns'][] = ['name' => 'lock_time', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => false];
+	// logged with microseconds; 16,6 also holds every value of the former int(10) columns
+	$data['columns'][] = ['name' => 'query_time', 'type' => 'decimal(16,6)', 'NULL' => false];
+	$data['columns'][] = ['name' => 'lock_time', 'type' => 'decimal(16,6)', 'NULL' => false];
 	$data['columns'][] = ['name' => 'thread_id', 'type' => 'bigint(20)', 'unsigned' => true, 'NULL' => false, 'default' => 0];
 	$data['columns'][] = ['name' => 'schema', 'type' => 'varchar(64)', 'NULL' => false, 'default' => ''];
 	$data['columns'][] = ['name' => 'qc_hit', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => false, 'default' => 0];
@@ -319,6 +320,10 @@ function slowlog_upgrade_tables(): bool {
 
 	$success = slowlog_widen_columns();
 
+	if ($details_table_existed && !slowlog_keep_entry_dates()) {
+		$success = false;
+	}
+
 	// For a pre-existing plugin_slowlog_details table, db_update_table() diffs the current
 	// schema against this definition and issues the exact ALTER TABLE needed (columns and
 	// keys alike) in one statement - a fresh install already got the current schema,
@@ -378,6 +383,32 @@ function slowlog_widen_columns(): bool {
 	}
 
 	return $success;
+}
+
+/**
+ * Removes ON UPDATE CURRENT_TIMESTAMP from plugin_slowlog_details.date on
+ * installs created with it: any later update of a row, such as storing the
+ * query timeout, replaced the time of the log entry with the current time.
+ * db_update_table() does not compare that attribute. A no-op once applied.
+ *
+ * Called from slowlog_upgrade_tables().
+ *
+ * @return bool False if the ALTER failed.
+ */
+function slowlog_keep_entry_dates(): bool {
+	$extra = (string) db_fetch_cell_prepared('SELECT EXTRA
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		['plugin_slowlog_details', 'date']);
+
+	if (stripos($extra, 'on update') === false) {
+		return true;
+	}
+
+	return db_execute('ALTER TABLE `plugin_slowlog_details`
+		MODIFY COLUMN `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP') !== false;
 }
 
 /**

@@ -47,6 +47,9 @@ $old = [
 	'ALTER TABLE plugin_slowlog_details_tables MODIFY COLUMN table_name varchar(45) NOT NULL',
 	"ALTER TABLE plugin_slowlog_table_names MODIFY COLUMN table_name varchar(45) NOT NULL DEFAULT ''",
 	'ALTER TABLE plugin_slowlog_stats MODIFY COLUMN scope_key varchar(45) NOT NULL',
+	'ALTER TABLE plugin_slowlog_details MODIFY COLUMN query_time int(10) unsigned NOT NULL',
+	'ALTER TABLE plugin_slowlog_details MODIFY COLUMN lock_time int(10) unsigned NOT NULL',
+	'ALTER TABLE plugin_slowlog_details MODIFY COLUMN date timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
 ];
 $columns = [
 	['plugin_slowlog_details', 'user'], ['plugin_slowlog_details', 'ip_address'], ['plugin_slowlog_details', 'schema'],
@@ -73,6 +76,10 @@ foreach ($old as $statement) {
 	db_execute($statement);
 }
 
+// a row stored by the old schema, with the largest value an int(10) unsigned column holds
+db_execute("INSERT INTO plugin_slowlog_details (logid, date, user, host, ip_address, query_time, lock_time, rows_sent, rows_examined, oquery, query)
+	VALUES (4294967295, FROM_UNIXTIME(1705280523), 'u', 'h', '', 4294967295, 3, 1, 1, 'q', 'q')");
+
 $scratch = $tmp . '/upgrade-tree';
 
 slowlog_e2e_copy_tree($plugin, $scratch . '/plugins/slowlog');
@@ -93,10 +100,17 @@ try {
 
 	$out['version']      = db_fetch_cell_prepared('SELECT version FROM plugin_config WHERE directory = ?', ['slowlog']);
 	$out['widths']       = e2e_widths($columns);
+
+	// a later write must leave the date alone
+	db_execute('UPDATE plugin_slowlog_details SET timeout = 1 WHERE logid = 4294967295');
+	$out['row'] = db_fetch_row('SELECT UNIX_TIMESTAMP(date) AS epoch, query_time, lock_time
+		FROM plugin_slowlog_details WHERE logid = 4294967295');
 	$out['tests_pruned'] = !is_dir($scratch . '/plugins/slowlog/tests');
 	$out['real_intact']  = is_file($plugin . '/tests/bin/patch-coverage.php') && is_file($plugin . '/tests/e2e/fixtures/sample-slow.log');
 } finally {
 	$config['base_path'] = $real_base;
+
+	db_execute('DELETE FROM plugin_slowlog_details WHERE logid = 4294967295');
 
 	// a run that stopped half way must not leave the installed version behind the code
 	db_execute_prepared('UPDATE plugin_config SET version = ? WHERE directory = ?', [$real_version, 'slowlog']);

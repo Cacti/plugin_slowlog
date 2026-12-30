@@ -2,6 +2,8 @@
 
 --- 3.0.2 ---
 
+* issue#97: Keep the logged date of queries with a time limit. Storing the timeout replaced the date with the import time, so those queries were missing from the Details view. Logs imported earlier need a new import
+* issue#97: Store query and lock times with microseconds instead of whole seconds, and show them that way. Existing rows are kept; logs imported earlier need a new import to get the fractions
 * issue#97: Leave the MariaDB query plan header lines out of the stored query text
 
 --- 3.0.1 ---

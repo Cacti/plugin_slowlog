@@ -928,8 +928,8 @@ function slowlog_view_details(): void {
 			<td>
 				<a class='pic linkEditMain' href='<?php print html_escape(slowlog_details_filter_url('host', $r['host'])); ?>'><?php print filter_value($r['host'], get_request_var('filter')); ?></a>
 			</td>
-			<td class='right'><?php print number_format_i18n($r['query_time']); ?></td>
-			<td class='right'><?php print number_format_i18n($r['lock_time']); ?></td>
+			<td class='right'><?php print number_format_i18n($r['query_time'], 6, -1); ?></td>
+			<td class='right'><?php print number_format_i18n($r['lock_time'], 6, -1); ?></td>
 			<td class='right'><?php print number_format_i18n($r['rows_sent']); ?></td>
 			<td class='right'><?php print number_format_i18n($r['rows_examined']); ?></td>
 			<td class='right'><?php print number_format_i18n($r['rows_affected']); ?></td>
@@ -1120,6 +1120,11 @@ function slowlog_view_charts(string $method): void {
 		if (value >= 1000) {
 			value /= 1000;
 			suffix = ' P';
+		}
+
+		// query times can be well below one second
+		if (suffix === '' && value % 1 !== 0) {
+			return String(Number(value.toPrecision(3)));
 		}
 
 		return value.toFixed(0) + suffix;
@@ -1621,8 +1626,8 @@ function slowlog_view_query(): void {
 
 	form_alternate_row();
 
-	print '<td>' . __('Query Time', 'slowlog') . '</td><td>' . number_format_i18n($entry['query_time'] ?? 0) . '</td>';
-	print '<td>' . __('Lock Time', 'slowlog') . '</td><td>' . number_format_i18n($entry['lock_time'] ?? 0) . '</td>';
+	print '<td>' . __('Query Time', 'slowlog') . '</td><td>' . number_format_i18n($entry['query_time'] ?? 0, 6, -1) . '</td>';
+	print '<td>' . __('Lock Time', 'slowlog') . '</td><td>' . number_format_i18n($entry['lock_time'] ?? 0, 6, -1) . '</td>';
 	print '<td>' . __('Rows Sent', 'slowlog') . '</td><td>' . number_format_i18n($entry['rows_sent'] ?? 0) . '</td>';
 	print '<td>' . __('Rows Examined', 'slowlog') . '</td><td>' . number_format_i18n($entry['rows_examined'] ?? 0) . '</td>';
 
