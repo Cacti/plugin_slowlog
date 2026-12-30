@@ -86,6 +86,14 @@ it('leaves header lines before the statement out of the query', function () {
 	expect($rows[0]['query'])->toBe('SELECT 1 # kept, inside the statement FROM t; ');
 });
 
+it('keeps the comments of a statement that no SET timestamp or use line precedes', function () {
+	$stream = fopen('php://temp', 'r+');
+	fwrite($stream, "# Time: 240101 00:00:00\n# Filesort: No\nSELECT 1\n# kept, inside the statement\nFROM t;\n# Time: 240101 00:00:01\n# Filesort: No\nSELECT 2;\n");
+	rewind($stream);
+	try { $rows = iterator_to_array(slowlog_parse_log_stream($stream)); } finally { fclose($stream); }
+	expect(array_column($rows, 'query'))->toBe(['SELECT 1 # kept, inside the statement FROM t; ', 'SELECT 2; ']);
+});
+
 it('keeps only the statements of a MariaDB log written with query plans and EXPLAIN', function () {
 	// written by MariaDB 11.8 with log_slow_verbosity=query_plan,explain
 	$stream = fopen(__DIR__ . '/../fixtures/mariadb-11.8-explain.log', 'r');

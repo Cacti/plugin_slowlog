@@ -115,7 +115,7 @@ function slowlog_parse_log_stream($stream): Generator {
 			continue;
 		} elseif ($start) {
 			// the statement starts here, or after SET timestamp; its own comments are kept
-			$body = $body || str_starts_with($line, 'use ');
+			$body = true;
 
 			if (str_contains($line, '/*!32311 LOCAL */')) {
 				$entry['query'] = '';
