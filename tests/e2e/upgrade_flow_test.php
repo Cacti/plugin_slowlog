@@ -53,6 +53,13 @@ describe('version upgrade against a real Cacti', function () {
 		]);
 	});
 
+	it('keeps existing rows while the times gain fractions and the date stops changing on update', function () {
+		$row = slowlog_e2e_observe('upgrade_flow.php')['row'];
+
+		expect([(int) $row['epoch'], $row['query_time'], $row['lock_time']])
+			->toBe([1705280523, '4294967295.000000', '3.000000']);
+	});
+
 	it('prunes the dev-only files from the scratch copy it upgrades, never from the real plugin directory', function () {
 		$o = slowlog_e2e_observe('upgrade_flow.php');
 

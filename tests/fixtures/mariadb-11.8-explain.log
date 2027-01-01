@@ -1,0 +1,33 @@
+mariadbd, Version: 11.8.10-MariaDB-ubu2404 (mariadb.org binary distribution). started with:
+Tcp port: 3306  Unix socket: /run/mysqld/mysqld.sock
+Time		    Id Command	Argument
+# Time: 261230  3:23:14
+# User@Host: cactiuser[cactiuser] @  [192.0.2.10]
+# Thread_id: 109  Schema: cacti  QC_hit: No
+# Query_time: 0.000065  Lock_time: 0.000030  Rows_sent: 2  Rows_examined: 2
+# Rows_affected: 0  Bytes_sent: 151
+# Full_scan: Yes  Full_join: No  Tmp_table: No  Tmp_table_on_disk: No
+# Filesort: No  Filesort_on_disk: No  Merge_passes: 0  Priority_queue: No
+#
+# explain: id	select_type	table	type	possible_keys	key	key_len	ref	rows	r_rows	filtered	r_filtered	Extra
+# explain: 1	SIMPLE	zz_orders	index	NULL	PRIMARY	4	NULL	2	2.00	100.00	100.00	
+#
+use `cacti`;
+SET timestamp=1798600994;
+# app: billing
+SELECT id, total
+FROM zz_orders
+# newest first
+ORDER BY id DESC;
+# User@Host: cactiuser[cactiuser] @  [192.0.2.10]
+# Thread_id: 109  Schema: cacti  QC_hit: No
+# Query_time: 0.000030  Lock_time: 0.000010  Rows_sent: 1  Rows_examined: 2
+# Rows_affected: 0  Bytes_sent: 63
+# Full_scan: Yes  Full_join: No  Tmp_table: No  Tmp_table_on_disk: No
+# Filesort: No  Filesort_on_disk: No  Merge_passes: 0  Priority_queue: No
+#
+# explain: id	select_type	table	type	possible_keys	key	key_len	ref	rows	r_rows	filtered	r_filtered	Extra
+# explain: 1	SIMPLE	zz_orders	ALL	NULL	NULL	NULL	NULL	2	2.00	100.00	100.00	
+#
+SET timestamp=1798600994;
+SELECT COUNT(*) FROM zz_orders;

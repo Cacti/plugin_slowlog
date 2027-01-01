@@ -57,11 +57,13 @@ function slowlog_parse_log_stream($stream): Generator {
 	$entry = slowlog_empty_log_entry();
 	$start = false;
 	$query_start = false;
+	$body = false;
 	while (($line = fgets($stream)) !== false) {
 		if ($start && !str_starts_with($line, '#')) {
 			$query_start = true;
 		}
 		if (str_starts_with($line, 'SET timestamp=')) {
+			$body = true;
 			$entry['epoch'] = (int) substr($line, 14);
 		} elseif (str_starts_with($line, '# Time:')) {
 			if ($start && $entry['query'] !== '') {
@@ -71,6 +73,7 @@ function slowlog_parse_log_stream($stream): Generator {
 			$start = true;
 			$entry['date'] = $line;
 			$query_start = false;
+			$body = false;
 		} elseif (str_starts_with($line, '# User@Host:')) {
 			if ($query_start) {
 				if ($entry['query'] !== '') {
@@ -80,6 +83,7 @@ function slowlog_parse_log_stream($stream): Generator {
 			}
 			[$entry['user'], $entry['host'], $entry['ip']] = slowlog_parse_user_host($line);
 			$query_start = false;
+			$body = false;
 		} elseif (str_starts_with($line, '# Query_time:')) {
 			$data = preg_split('/\s+/', $line) ?: [];
 			if (count($data) < 9) {
@@ -106,7 +110,13 @@ function slowlog_parse_log_stream($stream): Generator {
 			$entry['qc_hit'] = $data[6] === 'No' ? 0 : 1;
 		} elseif (str_starts_with($line, '# administrator command:')) {
 			continue;
+		} elseif ($start && !$body && str_starts_with($line, '#')) {
+			// other header lines, such as MariaDB's query plan and EXPLAIN, are not part of the statement
+			continue;
 		} elseif ($start) {
+			// the statement starts here, or after SET timestamp; its own comments are kept
+			$body = true;
+
 			if (str_contains($line, '/*!32311 LOCAL */')) {
 				$entry['query'] = '';
 				$entry['oquery'] = '';
